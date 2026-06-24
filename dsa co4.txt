@@ -1,0 +1,126 @@
+import java.util.*;
+
+class Edge {
+    String destination;
+    int fare;
+    int time;
+
+    Edge(String destination, int fare, int time) {
+        this.destination = destination;
+        this.fare = fare;
+        this.time = time;
+    }
+}
+
+class Node implements Comparable<Node> {
+    String station;
+    int fare;
+    int time;
+
+    Node(String station, int fare, int time) {
+        this.station = station;
+        this.fare = fare;
+        this.time = time;
+    }
+
+    @Override
+    public int compareTo(Node other) {
+        if (this.fare != other.fare)
+            return Integer.compare(this.fare, other.fare);
+
+        return Integer.compare(this.time, other.time);
+    }
+}
+
+public class ChennaiMetroOptimization {
+
+    static Map<String, List<Edge>> graph = new HashMap<>();
+
+    static void addEdge(String src, String dest, int fare, int time) {
+        graph.putIfAbsent(src, new ArrayList<>());
+        graph.putIfAbsent(dest, new ArrayList<>());
+
+        graph.get(src).add(new Edge(dest, fare, time));
+        graph.get(dest).add(new Edge(src, fare, time));
+    }
+
+    static void dijkstra(String source, String destination) {
+
+        Map<String, Integer> minFare = new HashMap<>();
+        Map<String, Integer> minTime = new HashMap<>();
+        Map<String, String> parent = new HashMap<>();
+
+        for (String station : graph.keySet()) {
+            minFare.put(station, Integer.MAX_VALUE);
+            minTime.put(station, Integer.MAX_VALUE);
+        }
+
+        PriorityQueue<Node> pq = new PriorityQueue<>();
+
+        minFare.put(source, 0);
+        minTime.put(source, 0);
+
+        pq.add(new Node(source, 0, 0));
+
+        while (!pq.isEmpty()) {
+
+            Node current = pq.poll();
+
+            String u = current.station;
+
+            for (Edge edge : graph.get(u)) {
+
+                String v = edge.destination;
+
+                int newFare = minFare.get(u) + edge.fare;
+                int newTime = minTime.get(u) + edge.time;
+
+                boolean better =
+                        (newFare < minFare.get(v)) ||
+                        (newFare == minFare.get(v) &&
+                         newTime < minTime.get(v));
+
+                if (better) {
+                    minFare.put(v, newFare);
+                    minTime.put(v, newTime);
+                    parent.put(v, u);
+
+                    pq.add(new Node(v, newFare, newTime));
+                }
+            }
+        }
+
+        List<String> path = new ArrayList<>();
+        String current = destination;
+
+        while (current != null) {
+            path.add(current);
+            current = parent.get(current);
+        }
+
+        Collections.reverse(path);
+
+        System.out.println("Minimum Fare Route:");
+        System.out.println(String.join(" -> ", path));
+
+        System.out.println("Total Fare = ₹" + minFare.get(destination));
+        System.out.println("Total Travel Time = " +
+                           minTime.get(destination) + " minutes");
+    }
+
+    public static void main(String[] args) {
+
+        // Metro Network
+
+        addEdge("ALD", "CMR", 8, 5);
+        addEdge("CMR", "GTM", 7, 4);
+        addEdge("GTM", "WMN", 8, 6);
+
+        addEdge("ALD", "PRK", 12, 7);
+        addEdge("PRK", "WMN", 15, 9);
+
+        addEdge("CMR", "WMN", 20, 12);
+
+        dijkstra("ALD", "WMN");
+    }
+}

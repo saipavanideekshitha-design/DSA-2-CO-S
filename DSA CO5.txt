@@ -1,0 +1,70 @@
+import java.util.Arrays;
+
+public class IRCTCTatkalPartition {
+
+    // Function to swap elements
+    static void swap(int[] arr, int i, int j) {
+        int temp = arr[i];
+        arr[i] = arr[j];
+        arr[j] = temp;
+    }
+
+    // Dutch National Flag Algorithm
+    static void partitionStatus(int[] arr) {
+
+        int low = 0;
+        int mid = 0;
+        int high = arr.length - 1;
+
+        while (mid <= high) {
+
+            switch (arr[mid]) {
+
+                case 0: // SUCCESS
+                    swap(arr, low, mid);
+                    low++;
+                    mid++;
+                    break;
+
+                case 1: // PENDING
+                    mid++;
+                    break;
+
+                case 2: // FAILED
+                    swap(arr, mid, high);
+                    high--;
+                    break;
+            }
+        }
+    }
+
+    // Display booking status
+    static void printStatus(int[] arr) {
+        for (int status : arr) {
+            if (status == 0)
+                System.out.print("SUCCESS ");
+            else if (status == 1)
+                System.out.print("PENDING ");
+            else
+                System.out.print("FAILED ");
+        }
+        System.out.println();
+    }
+
+    public static void main(String[] args) {
+
+        // Sample IRCTC booking statuses
+        int[] bookings = {2, 1, 0, 2, 1, 0, 1, 2, 0};
+
+        System.out.println("Before Partition:");
+        printStatus(bookings);
+
+        partitionStatus(bookings);
+
+        System.out.println("\nAfter Partition:");
+        printStatus(bookings);
+
+        System.out.println("\nNumeric Representation:");
+        System.out.println(Arrays.toString(bookings));
+    }
+}

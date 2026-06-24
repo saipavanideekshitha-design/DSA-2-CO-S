@@ -1,0 +1,71 @@
+import java.util.Arrays;
+
+public class DelhiveryTSP {
+
+    static final int INF = Integer.MAX_VALUE / 2;
+
+    public static int tsp(int[][] dist) {
+
+        int n = dist.length;
+        int totalMasks = 1 << n;
+
+        int[][] dp = new int[totalMasks][n];
+
+        for (int i = 0; i < totalMasks; i++) {
+            Arrays.fill(dp[i], INF);
+        }
+
+        // Warehouse (vertex 0)
+        dp[1][0] = 0;
+
+        for (int mask = 1; mask < totalMasks; mask++) {
+
+            for (int v = 0; v < n; v++) {
+
+                if ((mask & (1 << v)) == 0)
+                    continue;
+
+                for (int u = 0; u < n; u++) {
+
+                    if ((mask & (1 << u)) != 0)
+                        continue;
+
+                    int newMask = mask | (1 << u);
+
+                    dp[newMask][u] = Math.min(
+                            dp[newMask][u],
+                            dp[mask][v] + dist[v][u]
+                    );
+                }
+            }
+        }
+
+        int finalMask = totalMasks - 1;
+        int answer = INF;
+
+        // Return to warehouse
+        for (int v = 1; v < n; v++) {
+            answer = Math.min(
+                    answer,
+                    dp[finalMask][v] + dist[v][0]
+            );
+        }
+
+        return answer;
+    }
+
+    public static void main(String[] args) {
+
+        // Distance matrix
+        int[][] dist = {
+                {0, 10, 15, 20},
+                {10, 0, 35, 25},
+                {15, 35, 0, 30},
+                {20, 25, 30, 0}
+        };
+
+        int minCost = tsp(dist);
+
+        System.out.println("Minimum Delivery Tour Cost = " + minCost);
+    }
+}
